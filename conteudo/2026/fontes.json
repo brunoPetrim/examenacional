@@ -1,0 +1,96 @@
+{
+  "ano": 2026,
+  "pagina_oficial": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2026",
+  "base_download": "https://download.inep.gov.br/enem/provas_e_gabaritos/",
+  "baixado_em": "2026-12-13",
+  "cadernos": [
+    {
+      "dia": 1,
+      "caderno": "1 · Azul",
+      "prova": "2026_PV_impresso_D1_CD1.pdf",
+      "gabarito": "2026_GB_impresso_D1_CD1.pdf",
+      "primeira_pagina": 2,
+      "ultima_pagina": 32,
+      "pular_paginas": [
+        6,
+        18,
+        19,
+        20,
+        32
+      ],
+      "grupos": [
+        {
+          "de": 9,
+          "ate": 13,
+          "pagina": 6,
+          "paragrafos": [
+            1,
+            8,
+            9,
+            10,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            21,
+            22,
+            23,
+            24,
+            26,
+            27,
+            32,
+            33,
+            34,
+            35,
+            36,
+            39,
+            41,
+            42,
+            43,
+            45,
+            50
+          ]
+        },
+        {
+          "de": 46,
+          "ate": 50,
+          "pagina": 20,
+          "paragrafos": [
+            1,
+            5,
+            9,
+            13,
+            22,
+            27,
+            31,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "dia": 2,
+      "caderno": "7 · Azul",
+      "prova": "2026_PV_impresso_D2_CD7.pdf",
+      "gabarito": "2026_GB_impresso_D2_CD7.pdf",
+      "primeira_pagina": 2,
+      "ultima_pagina": 32,
+      "pular_paginas": [
+        32
+      ],
+      "largura_total": [
+        2,
+        5,
+        7,
+        12,
+        25,
+        26,
+        28,
+        30,
+        31
+      ]
+    }
+  ]
+}

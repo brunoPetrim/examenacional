@@ -1,0 +1,16 @@
+{
+  "name": "examenacional",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Simulados do ENEM com as provas oficiais, em site estático (GitHub Pages)",
+  "type": "module",
+  "scripts": {
+    "extrair": "node ferramentas/extrair.mjs",
+    "gerar": "node ferramentas/gerar.mjs",
+    "test": "node --test test/simulado.test.mjs",
+    "servir": "node ferramentas/servir.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

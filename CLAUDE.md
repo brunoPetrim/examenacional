@@ -1,0 +1,65 @@
+# Exame Nacional — Guia para o Claude
+
+> As regras globais em `C:\Users\bruno\.claude\CLAUDE.md` continuam valendo (nunca executar código de terceiros sem revisar e sem pedido explícito).
+
+## Regras do Bruno
+- **O Claude NUNCA faz `git commit` nem `git push`.** O Bruno faz os dois. Ao terminar, avisar «falta commit e push (você faz)».
+- **Só fontes oficiais** (Inep, `gov.br/inep` e `download.inep.gov.br`). Não usar APIs ou bancos de terceiros (ex.: enem.dev).
+- **Sempre do ano mais recente para o mais antigo.** Feito: 2026. Próximo: 2025.
+- Projeto **100% estático**, sem banco e sem servidor, publicado no GitHub Pages (pasta `docs/`). Repositório público `brunoPetrim/examenacional`.
+- **Nunca inventar** questão, alternativa, gabarito ou fonte. Transcrição fiel do caderno; gabarito só do gabarito oficial.
+- Nasceu do projeto CNU Fácil (`c:\dev\cnu-frontend`): reaproveitar as decisões de lá (mobile-first a partir de 360px, tema claro por padrão com botão de modo escuro,
+  cores só por variáveis CSS, nenhum estado informado só por cor, WCAG 2.2 AA, textos simples em português). Não mexer no CNU a partir daqui.
+
+## Estilo
+4 espaços, aspas simples, ponto e vírgula, chaves sempre. HTML, CSS e JavaScript puros (módulos ES). **Sem dependências**: não há `npm install`.
+
+## Estrutura
+| Caminho | O que é |
+|---|---|
+| `docs/` | o site (é o que o GitHub Pages publica) |
+| `docs/js/simulado.js` | regras puras: sorteio, tempo, correção (testadas) |
+| `docs/js/render.js` | dados → HTML (usado no navegador e no gerador) |
+| `docs/js/app.js` | telas: início, prova, resultado, histórico, sobre (rotas por `#/`) |
+| `docs/dados/` | `indice.json` (leve, para sortear) e **um JSON por questão** (só baixa o que usa) — gerado |
+| `docs/img/<ano>/` | figuras recortadas do caderno — geradas |
+| `docs/questoes/` | uma página HTML por questão, para os buscadores — gerada |
+| `conteudo/<ano>/fontes.json` | PDFs oficiais, páginas, textos compartilhados (**à mão**) |
+| `conteudo/<ano>/ajustes.mjs` | figuras, fórmulas, correções e matérias (**à mão**) |
+| `conteudo/<ano>/bruto.json` | saída automática do extrator (não editar) |
+| `ferramentas/` | `extrair.mjs`, `gerar.mjs`, `paginas.mjs`, `render-pdf.ps1`, `recortar.ps1`, `servir.mjs` |
+| `fontes-pdf/` | PDFs baixados e páginas desenhadas (**fora do Git**) |
+
+Comandos (na raiz): `npm run extrair -- 2026` · `npm run gerar` · `npm test` · `npm run servir` (http://localhost:3300).
+Usam só o que já existe na máquina: Node 20+, `pdftotext` (vem com o Git para Windows; rodar o extrator pelo Git Bash) e o leitor de PDF do Windows (`render-pdf.ps1`).
+
+## Como acrescentar um ano
+1. Em `.../enem/provas-e-gabaritos/<ano>`, pegar os links de `PV_impresso` e `GB_impresso` do **caderno azul** de cada dia (conferir a capa; em 2026: `D1_CD1` e `D2_CD7`).
+   Baixar para `fontes-pdf/<ano>/`. O download do Inep às vezes cai: repetir com `curl --retry`. Alguns anos têm também reaplicação/PPL (`D3`/`D4`): começar pela aplicação regular.
+2. `conteudo/<ano>/fontes.json`: arquivos, páginas a pular (redação, rascunho), `largura_total` (páginas de uma coluna só) e `grupos` (texto compartilhado, com `paragrafos`).
+3. `npm run extrair -- <ano>` e conferir: 185 itens, gabarito em todos. As margens das colunas em `extrair.mjs` são do caderno de 2026 (espelhadas em páginas pares e ímpares): **conferir em outro ano**.
+4. Desenhar as páginas (`.\ferramentas\render-pdf.ps1 -Pdf ... -Saida fontes-pdf\<ano>\paginas\d1`) e **olhar todas**, anotando em `ajustes.mjs`: figuras (coordenadas na página de 1375 px de largura),
+   fórmulas com índice/expoente (o texto extraído os perde: `10⁷`, `H₂O`), tabelas (viram figura com descrição), versos juntados, matéria de cada questão.
+5. `npm run gerar`, `.\ferramentas\recortar.ps1 -Ano <ano>`, conferir as figuras, `npm test`.
+6. Os ajustes valem por número de questão: ao mudar o extrator, os `trocar` podem deixar de bater (o gerador avisa).
+7. Os textos da tela e os testes que citam «2026»/185 itens devem continuar valendo por ano.
+
+## Armadilhas já vistas (2026)
+- Margens espelhadas; a alternativa E no pé da coluna sumia com margem de baixo grande.
+- Negrito sai com espaços no meio («Quí mica Nov a»): lista `substituicoes`.
+- Linhas em branco falsas no meio do parágrafo e versos juntados: a regra é «quebra intencional se a primeira palavra seguinte ainda caberia na linha»; conferir poemas.
+- Descrições das figuras (`alt`) não podem entregar a resposta.
+
+## Estado (13/12/2026)
+- **2026 completo**: 185 itens (90 por dia + 5 de espanhol), 88 figuras, nenhum anulado. Conferido visualmente página a página pelo Claude; **não houve revisão palavra por palavra nem revisão humana**.
+- Matéria por questão = classificação do Claude (o Inep só informa a área).
+- Testes: `npm test` (8). Telas verificadas em Chrome sem interface, 360px, com axe: 0 violações. **Falta teste com leitor de tela e em celular real.**
+- Sem nota TRI (parâmetros de 2026 ainda não publicados nos microdados), sem explicações, sem redação, sem modo voz.
+
+## Pendências
+- [ ] Bruno: commit, push e ativar o GitHub Pages (Settings → Pages → Deploy from a branch → `main` / `/docs`).
+- [ ] Definir o endereço final; depois: canonical, Open Graph, `sitemap.xml`, `robots.txt`.
+- [ ] Revisão humana por amostragem (prioridade: fórmulas, textos compartilhados, poemas).
+- [ ] Direitos: os textos e imagens citados nas provas têm autores; o repositório é público. Decisão e risco do Bruno (mesma linha do CNU).
+- [ ] ENEM 2025; depois os anos anteriores (com microdados, avaliar nota TRI estimada).
+- [ ] Possíveis: explicações (IA, com revisão), modo áudio e voz do CNU, uso sem internet (service worker), exportar/importar histórico.
