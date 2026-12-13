@@ -15,7 +15,7 @@ npm test
 ```
 
 ## Publicar
-GitHub → Settings → Pages → *Deploy from a branch* → `main`, pasta `/docs`.
+GitHub → Settings → Pages → *Deploy from a branch* → `main`, pasta **`/docs`** (na raiz aparece só este README). Endereço: <https://examenacional.com.br> (`docs/CNAME`).
 
 ## Fontes e direitos
 Provas e gabaritos: [Inep](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos). Textos e imagens citados nas provas pertencem aos seus autores.
