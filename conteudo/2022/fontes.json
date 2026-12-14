@@ -1,0 +1,50 @@
+{
+  "ano": 2022,
+  "pagina_oficial": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2022",
+  "base_download": "https://download.inep.gov.br/enem/provas_e_gabaritos/",
+  "baixado_em": "2026-12-13",
+  "cadernos": [
+    {
+      "dia": 1,
+      "caderno": "1 · Azul",
+      "prova": "2022_PV_impresso_D1_CD1.pdf",
+      "gabarito": "2022_GB_impresso_D1_CD1.pdf",
+      "primeira_pagina": 2,
+      "ultima_pagina": 31,
+      "pular_paginas": [
+        20
+      ],
+      "largura_total": [
+        15
+      ]
+    },
+    {
+      "dia": 2,
+      "caderno": "7 · Azul",
+      "prova": "2022_PV_impresso_D2_CD7.pdf",
+      "gabarito": "2022_GB_impresso_D2_CD7.pdf",
+      "primeira_pagina": 2,
+      "ultima_pagina": 31,
+      "pular_paginas": [],
+      "largura_total": [
+        3,
+        8,
+        12,
+        15,
+        22,
+        24,
+        25
+      ]
+    }
+  ],
+  "margens": {
+    "impar": [
+      "287",
+      "287"
+    ],
+    "par": [
+      "283",
+      "287"
+    ]
+  }
+}

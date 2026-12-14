@@ -4,11 +4,12 @@ export function escapar(texto) {
     return String(texto).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-// ⟨12⟩ = número de linha dos textos compartilhados; h_A1 = índice (subscrito)
+// ⟨12⟩ = número de linha dos textos compartilhados; h_A1 = índice (subscrito); ^{0,5} = expoente que não existe em caractere (com vírgula)
 export function formatar(texto) {
     return escapar(texto)
         .replace(/⟨(\d+)⟩/g, '<span class="linha">$1</span>')
-        .replace(/([A-Za-z])_([A-Z]\d?)/g, '$1<sub>$2</sub>');
+        .replace(/([A-Za-z])_([A-Z]\d?)/g, '$1<sub>$2</sub>')
+        .replace(/\^\{([^}<]+)\}/g, '<sup>$1</sup>');
 }
 
 function imagem(img, base) {

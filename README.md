@@ -2,12 +2,15 @@
 
 Simulados gratuitos do **ENEM** com as questões e o gabarito oficiais do Inep. Site estático: não há servidor nem banco de dados, e as respostas ficam só no aparelho de quem usa.
 
-- ENEM 2026 completo (os dois dias, com inglês ou espanhol).
+- ENEM 2022 a 2026 completos (os dois dias, com inglês ou espanhol): 925 itens. Dá para escolher o ano ou misturar.
 - Dia completo com o tempo oficial, por área, treino rápido por matéria e revisão dos erros.
 - Uma página por questão, sem JavaScript, em `docs/questoes/`.
 
-## Rodar localmente
-Precisa apenas do Node 20 ou mais novo (nenhum pacote para instalar):
+## Para usar
+Basta abrir <https://examenacional.com.br>. Funciona direto no navegador: quem faz o simulado não instala nada.
+
+## Só para quem mantém o projeto
+O que vem abaixo é para conferir mudanças no computador antes de publicar (Node 20 ou mais novo, nenhum pacote para instalar):
 
 ```
 npm run servir     # http://localhost:3300

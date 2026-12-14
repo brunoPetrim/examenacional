@@ -6,6 +6,7 @@
 
 // correções de palavras que o PDF traz com espaços no meio (texto em negrito)
 export const substituicoes = [
+    ['Dossiê Raposa Serra do Sol: um projeto', '§F Dossiê Raposa Serra do Sol: um projeto'], // referência que o extrator não marcou
     ['A q uí mica dos pov os indí g enas da Amé rica do Sul', 'A química dos povos indígenas da América do Sul'],
     ['R esí duos só lidos urbanos', 'Resíduos sólidos urbanos'],
     ['Estraté g ia de conserv aç ã o recupera estoq ue natural', 'Estratégia de conservação recupera estoque natural'],

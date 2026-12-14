@@ -1,5 +1,6 @@
 // Junta a extração (bruto.json) com os ajustes (ajustes.mjs), confere tudo e gera os dados do site em docs/dados.
 // Uso, na raiz:  node ferramentas/gerar.mjs        (todos os anos em conteudo/)
+//                  node ferramentas/gerar.mjs 2025   (confere e gera só um ano; não mexe no índice nem nas páginas)
 // Depois de mudar figuras:  .\ferramentas\recortar.ps1 -Ano 2026
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +15,8 @@ const AREAS = [
 const escrever = (arq, dados) => { fs.mkdirSync(path.dirname(arq), { recursive: true }); fs.writeFileSync(arq, JSON.stringify(dados), 'utf8'); };
 const erros = [];
 
-const anos = fs.readdirSync(path.join(RAIZ, 'conteudo')).filter((n) => /^\d{4}$/.test(n)).sort().reverse();
+const soAno = process.argv[2] || '';
+const anos = soAno ? [soAno] : fs.readdirSync(path.join(RAIZ, 'conteudo')).filter((n) => /^\d{4}$/.test(n)).sort().reverse();
 const indice = { anos: [], questoes: [] };
 
 for (const ano of anos) {
@@ -60,7 +62,9 @@ for (const ano of anos) {
         if (a.alternativas_figura) {
             alternativas = a.alternativas_figura.map((fig, i) => ({ letra: 'ABCDE'[i], texto: '', img: figura(q, fig, `alt-${'abcde'[i]}`) }));
         } else {
-            alternativas = q.alternativas.map((alt, i) => ({ letra: alt.letra, texto: limpar(a.alternativas?.[i] ?? alt.texto) }));
+            // quando o extrator não acha as alternativas, as cinco vêm inteiras dos ajustes
+            const base = q.alternativas.length ? q.alternativas : (a.alternativas || []).map((texto, i) => ({ letra: 'ABCDE'[i], texto }));
+            alternativas = base.map((alt, i) => ({ letra: alt.letra, texto: limpar(a.alternativas?.[i] ?? alt.texto) }));
         }
 
         const area = AREAS.find((x) => q.numero >= x.de && q.numero <= x.ate).sigla;
@@ -95,7 +99,7 @@ for (const ano of anos) {
     console.log(`${ano}: ${itens.length} itens, ${recortes.length} figuras`);
 }
 
-escrever(path.join(RAIZ, 'docs', 'dados', 'indice.json'), indice);
-if (!erros.length) { console.log(`${paginas(RAIZ, indice)} páginas estáticas em docs/questoes`); }
+if (!soAno) { escrever(path.join(RAIZ, 'docs', 'dados', 'indice.json'), indice); }
+if (!soAno && !erros.length) { console.log(`${paginas(RAIZ, indice)} páginas estáticas em docs/questoes`); }
 if (erros.length) { console.error(`\n${erros.length} problema(s):\n- ${erros.join('\n- ')}`); process.exit(1); }
 console.log('Sem problemas.');

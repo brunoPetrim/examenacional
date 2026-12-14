@@ -25,18 +25,32 @@ export function priorizar(itens, vistos = {}, aleatorio = Math.random) {
     return embaralhar(itens, aleatorio).sort((x, y) => nivel(x) - nivel(y) || (vistos[x.id]?.quando || 0) - (vistos[y.id]?.quando || 0));
 }
 
+// Estrutura da prova: 45 questões por área; em Linguagens, 5 delas são de língua estrangeira.
+const AREAS_DO_DIA = { 1: ['LC', 'CH'], 2: ['CN', 'MT'] };
+const COTA_AREA = 45;
+const COTA_IDIOMA = 5;
+
+// Uma área completa. Com um ano só, sai a área inteira daquela prova; misturando anos, sorteia a mesma quantidade entre eles.
+function areaCompleta(base, area, vistos, aleatorio) {
+    const daArea = base.filter((i) => i.ar === area);
+    const sortear = (lista, quantos) => priorizar(lista, vistos, aleatorio).slice(0, quantos).sort(ordemDaProva);
+    const lingua = sortear(daArea.filter((i) => i.l), COTA_IDIOMA);
+    const demais = sortear(daArea.filter((i) => !i.l), COTA_AREA - (area === 'LC' ? COTA_IDIOMA : 0));
+    return [...lingua, ...demais];
+}
+
 /**
  * opcoes: { tipo: 'dia'|'area'|'rapido'|'erros', ano, dia, area, materia, quantidade, idioma }
+ * Sem `ano`, mistura as provas de todos os anos. A revisão de erros usa sempre todos os anos.
  * Devolve os ids na ordem em que serão respondidos.
  */
 export function montar(itens, opcoes, vistos = {}, aleatorio = Math.random) {
     const idioma = opcoes.idioma || 'ing';
     let base = itens.filter((i) => doIdioma(i, idioma));
-    if (opcoes.ano) { base = base.filter((i) => i.a === opcoes.ano); }
-    if (opcoes.tipo === 'dia') { return base.filter((i) => i.d === opcoes.dia).sort(ordemDaProva).map((i) => i.id); }
-    if (opcoes.area) { base = base.filter((i) => i.ar === opcoes.area); }
+    if (opcoes.ano && opcoes.tipo !== 'erros') { base = base.filter((i) => i.a === opcoes.ano); }
+    if (opcoes.tipo === 'dia') { return AREAS_DO_DIA[opcoes.dia].flatMap((area) => areaCompleta(base, area, vistos, aleatorio)).map((i) => i.id); }
+    if (opcoes.tipo === 'area') { return areaCompleta(base, opcoes.area, vistos, aleatorio).map((i) => i.id); }
     if (opcoes.materia) { base = itens.filter((i) => i.m === opcoes.materia && (!opcoes.ano || i.a === opcoes.ano)); }
-    if (opcoes.tipo === 'area') { return base.sort(ordemDaProva).map((i) => i.id); }
     if (opcoes.tipo === 'erros') { base = base.filter((i) => vistos[i.id] && !vistos[i.id].certo); }
     return priorizar(base, vistos, aleatorio).slice(0, opcoes.quantidade || 10).sort(ordemDaProva).map((i) => i.id);
 }

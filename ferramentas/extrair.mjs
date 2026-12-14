@@ -32,8 +32,25 @@ function lerGabarito(pdf) {
 
 // ---------- caderno
 const CABECALHO = /^\s*(?:Q\s*)?U\s*E\s*S\s*T\s*[ÃãA]\s*O\s+(\d{1,3})\b\s*(.*)$/i;
+// em alguns anos sobra um resto de figura ou de marca antes do cabeçalho, na mesma linha
+const CABECALHO_SUJO = /^.{0,60}?QUESTÃO\s+(\d{1,3})\b\s*()$/;
 const LIXO = /ENEM\s?2026ENEM|NEM2026ENE|2026ENEM2026|^\s*\*?[A-Z0-9]{8,}\*\s*$|^\s*\f?\s*$/;
 const FIM_DE_BLOCO = /^\s*(?:Texto para as Quest|Q?\s*uest[õo\s]+es\s+d\s?e\s+\d+\s+a\s+\d+|CIÊNCIAS\s+(?:HUMANAS|DA NATUREZA)\s+E|MATEMÁTICA E SUAS|LINGUAGENS, CÓDIGOS|PROPOSTA DE REDAÇÃO|INSTRUÇÕES PARA A REDAÇÃO)/i;
+
+// Cadernos de 2022 a 2024 têm uma marca-d'água «ENEM2024ENEM2024…» que se mistura às linhas e empurra o texto de uma coluna para longe
+// da margem: tira a marca e, se a coluna inteira ficou deslocada, volta o recuo para zero (mantendo os recuos relativos).
+function limparColuna(brutas) {
+    const MARCA = /(?:[ENM0-9]{0,8}ENEM ?20\d\d ?){2,}[ENM0-9]{0,8}/g;
+    const linhas = brutas.map((bruta) => {
+        const l = bruta.replace(/\f/g, '');
+        const limpa = l.replace(MARCA, (m) => ' '.repeat(m.length)).replace(/^\s*(?:ENEM ?20\d\d|NEM ?20\d\d ?E?)\s*$/, '');
+        // sobra de um ou dois sinais soltos da própria marca
+        return limpa !== l && limpa.trim().length <= 3 && !/^[A-E]$/.test(limpa.trim()) ? '' : limpa;
+    });
+    const recuos = linhas.filter((l) => l.trim()).map((l) => l.length - l.trimStart().length);
+    const menor = recuos.length ? Math.min(...recuos) : 0;
+    return menor > 6 ? linhas.map((l) => l.slice(menor)) : linhas.map((l) => l.trimEnd());
+}
 
 function linhasDoCaderno(cad) {
     const linhas = [];
@@ -41,11 +58,12 @@ function linhasDoCaderno(cad) {
         if ((cad.pular_paginas || []).includes(p)) { continue; }
         const inteira = (cad.largura_total || []).includes(p);
         // as margens do caderno são espelhadas: páginas pares e ímpares têm a divisão das colunas em lugares diferentes
-        const [mr, ml] = p % 2 ? ['287', '280'] : ['283', '287'];
+        const margens = conf.margens || { impar: ['287', '280'], par: ['283', '287'] };
+        const [mr, ml] = p % 2 ? margens.impar : margens.par;
         const colunas = inteira ? [['T', []]] : [['E', ['-marginr', mr]], ['D', ['-marginl', ml]]];
         for (const [coluna, args] of colunas) {
             const t = texto(cad.prova, ['-f', String(p), '-l', String(p), '-margint', '60', '-marginb', '38', ...args]);
-            for (const l of t.split(/\r?\n/)) { linhas.push({ l: l.replace(/\f/g, ''), p, coluna }); }
+            for (const l of limparColuna(t.split(/\r?\n/))) { linhas.push({ l, p, coluna }); }
         }
     }
     return linhas;
@@ -55,7 +73,7 @@ function separarQuestoes(linhas) {
     const questoes = [];
     let atual = null;
     for (const item of linhas) {
-        const m = item.l.match(CABECALHO);
+        const m = item.l.match(CABECALHO) || item.l.match(CABECALHO_SUJO);
         if (m) {
             atual = { numero: Number(m[1]), pagina: item.p, coluna: item.coluna, linhas: [], paginas: [item.p] };
             if (m[2]) { atual.linhas.push(m[2]); }

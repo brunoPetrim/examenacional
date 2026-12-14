@@ -1,0 +1,55 @@
+{
+  "ano": 2023,
+  "pagina_oficial": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2023",
+  "base_download": "https://download.inep.gov.br/enem/provas_e_gabaritos/",
+  "baixado_em": "2026-12-13",
+  "cadernos": [
+    {
+      "dia": 1,
+      "caderno": "1 · Azul",
+      "prova": "2023_PV_impresso_D1_CD1.pdf",
+      "gabarito": "2023_GB_impresso_D1_CD1.pdf",
+      "primeira_pagina": 2,
+      "ultima_pagina": 31,
+      "pular_paginas": [
+        19
+      ],
+      "largura_total": [
+        22,
+        31
+      ]
+    },
+    {
+      "dia": 2,
+      "caderno": "7 · Azul",
+      "prova": "2023_PV_impresso_D2_CD7.pdf",
+      "gabarito": "2023_GB_impresso_D2_CD7.pdf",
+      "primeira_pagina": 2,
+      "ultima_pagina": 31,
+      "pular_paginas": [],
+      "largura_total": [
+        6,
+        7,
+        10,
+        11,
+        12,
+        14,
+        17,
+        18,
+        25,
+        26,
+        29
+      ]
+    }
+  ],
+  "margens": {
+    "impar": [
+      "287",
+      "287"
+    ],
+    "par": [
+      "283",
+      "287"
+    ]
+  }
+}

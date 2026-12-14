@@ -32,22 +32,24 @@ const respondidas = () => { const n = Object.keys(atual.respostas).length; retur
 
 // ───────── início
 function telaInicio() {
-    const ano = indice.anos[0].ano;
+    const anos = indice.anos.map((a) => a.ano);
+    const escolhido = ler('en:ano', anos[0]);
     const materias = [...new Set(indice.questoes.map((q) => q.m))].filter((m) => !['Inglês', 'Espanhol'].includes(m)).sort((a, b) => a.localeCompare(b, 'pt-BR'));
     const erros = Object.values(ler('en:vistos', {})).filter((v) => !v.certo).length;
     const andamento = atual && !atual.fim ? `<section class="cartao destaque"><h2>Simulado em andamento</h2><p>${escapar(atual.titulo)} · ${Object.keys(atual.respostas).length} de ${atual.ids.length} respondidas.</p>
         <p class="botoes"><a class="botao primario" href="#/prova">Continuar</a> <button type="button" class="botao" data-acao="descartar">Descartar</button></p></section>` : '';
     raiz.innerHTML = `
     <h1>Simulados do ENEM, com as provas oficiais</h1>
-    <p class="suave">Disponível: ENEM ${indice.anos.map((a) => a.ano).join(', ')} (${indice.questoes.length} itens). Grátis, sem cadastro; suas respostas ficam só neste aparelho.</p>
+    <p class="suave">Provas do ENEM ${anos[0]} e dos ${anos.length - 1} anos anteriores (${anos[anos.length - 1]} a ${anos[0]}). Escolha um ano ou misture todos. Grátis, sem cadastro; suas respostas ficam só neste aparelho.</p>
     ${andamento}
     <form id="preferencias" class="preferencias">
+        <label>Ano da prova <select name="ano">${[...anos.map((a) => [a, `ENEM ${a}`]), [0, 'Misturar todos os anos']].map(([v, t]) => `<option value="${v}"${v === escolhido ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
         <label>Língua estrangeira <select name="idioma">${opcoesHtml([['ing', 'Inglês'], ['esp', 'Espanhol']])}</select></label>
         <label class="marcar"><input type="checkbox" name="semTempo"> Sem cronômetro</label>
     </form>
     <div class="grade">
         ${[1, 2].map((d) => `<section class="cartao"><h2>${d}º dia completo</h2><p>${d === 1 ? 'Linguagens e Ciências Humanas' : 'Ciências da Natureza e Matemática'} · 90 questões · ${duracaoTexto(TEMPOS[`dia${d}`])}${d === 1 ? ' (o tempo oficial inclui a redação)' : ''}</p>
-            <button type="button" class="botao primario" data-acao="iniciar" data-tipo="dia" data-dia="${d}" data-ano="${ano}">Começar ${d}º dia de ${ano}</button></section>`).join('')}
+            <button type="button" class="botao primario" data-acao="iniciar" data-tipo="dia" data-dia="${d}">Começar ${d}º dia</button></section>`).join('')}
         <section class="cartao"><h2>Uma área</h2><p>45 questões em 2h30.</p>
             <label>Área <select id="area">${opcoesHtml(Object.entries(NOMES_AREA))}</select></label>
             <button type="button" class="botao primario" data-acao="iniciar" data-tipo="area">Começar a área</button></section>
@@ -62,18 +64,19 @@ function telaInicio() {
 
 function iniciar(dados) {
     const form = document.getElementById('preferencias');
-    const opcoes = { tipo: dados.tipo, idioma: form.idioma.value, semTempo: form.semTempo.checked };
+    const opcoes = { tipo: dados.tipo, idioma: form.idioma.value, semTempo: form.semTempo.checked, ano: Number(form.ano.value) };
+    const prova = opcoes.ano ? `ENEM ${opcoes.ano}` : 'ENEM, anos misturados';
     let titulo;
     if (dados.tipo === 'dia') {
-        Object.assign(opcoes, { dia: Number(dados.dia), ano: Number(dados.ano) });
-        titulo = `ENEM ${opcoes.ano}, ${opcoes.dia}º dia`;
+        opcoes.dia = Number(dados.dia);
+        titulo = `${prova}: ${opcoes.dia}º dia`;
     } else if (dados.tipo === 'area') {
         opcoes.area = document.getElementById('area').value;
-        titulo = NOMES_AREA[opcoes.area];
+        titulo = `${NOMES_AREA[opcoes.area]} (${prova})`;
     } else if (dados.tipo === 'rapido') {
         opcoes.materia = document.getElementById('materia').value;
         opcoes.quantidade = Number(document.getElementById('quantidade').value);
-        titulo = `Treino rápido${opcoes.materia ? `: ${opcoes.materia}` : ''}`;
+        titulo = `Treino rápido${opcoes.materia ? `: ${opcoes.materia}` : ''} (${prova})`;
     } else {
         opcoes.quantidade = 45;
         titulo = 'Revisão dos erros';
@@ -188,7 +191,7 @@ async function telaResultado(chave) {
     <h1>Resultado: ${escapar(t.titulo)}</h1>
     <section class="cartao destaque"><p class="nota">${r.certas} <span>de ${r.total} acertos</span></p>
         <p>${r.erradas} erradas · ${r.branco} em branco · tempo ${formatarTempo(Math.min((t.fim - t.inicio) / 1000, t.duracao ?? Infinity))}</p>
-        <p class="suave">A nota oficial do ENEM usa a TRI, que pesa cada questão de um modo. O Inep ainda não publicou os parâmetros das questões destes anos, por isso aqui aparecem só os acertos.</p></section>
+        <p class="suave">A nota oficial do ENEM usa a TRI, que pesa cada questão de um modo. Este site não calcula a TRI, por isso aqui aparecem só os acertos.</p></section>
     ${tabela('Área', linhasDesempenho(r.areas, NOMES_AREA))}
     ${tabela('Matéria', linhasDesempenho(r.materias))}
     <h2>Correção</h2>
@@ -280,6 +283,7 @@ document.addEventListener('click', (e) => {
     if (el && !el.disabled) { acoes[el.dataset.acao]?.(el); }
 });
 document.addEventListener('change', (e) => {
+    if (e.target.name === 'ano') { gravar('en:ano', Number(e.target.value)); return; }
     if (e.target.name !== 'resposta' || !atual || atual.fim) { return; }
     atual.respostas[atual.ids[atual.posicao]] = e.target.value;
     gravar('en:atual', atual);

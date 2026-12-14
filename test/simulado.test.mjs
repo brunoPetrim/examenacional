@@ -67,3 +67,31 @@ test('todo arquivo de questão e toda figura existem', () => {
         }
     }
 });
+
+// duas provas fictícias com a mesma estrutura da real, para testar a mistura de anos
+const provaFicticia = (a) => [
+    ...Array.from({ length: 180 }, (_, k) => {
+        const n = k + 1;
+        return { id: `${a}-${n}`, n, a, d: n <= 90 ? 1 : 2, ar: ['LC', 'CH', 'CN', 'MT'][Math.floor(k / 45)], m: 'x', l: n <= 5 ? 'ing' : '', g: 'A' };
+    }),
+    ...[1, 2, 3, 4, 5].map((n) => ({ id: `${a}-${n}-espanhol`, n, a, d: 1, ar: 'LC', m: 'Espanhol', l: 'esp', g: 'A' })),
+];
+const duas = [...provaFicticia(2001), ...provaFicticia(2002)];
+const porId = new Map(duas.map((i) => [i.id, i]));
+
+test('misturando anos, o dia mantém a estrutura da prova', () => {
+    const q = montar(duas, { tipo: 'dia', dia: 1, ano: 0, idioma: 'esp' }).map((id) => porId.get(id));
+    assert.equal(q.length, 90);
+    assert.equal(new Set(q.map((i) => i.id)).size, 90);
+    assert.ok(q.slice(0, 5).every((i) => i.l === 'esp'));
+    assert.ok(q.slice(5, 45).every((i) => i.ar === 'LC' && !i.l));
+    assert.ok(q.slice(45).every((i) => i.ar === 'CH'));
+    assert.deepEqual([...new Set(q.map((i) => i.a))].sort(), [2001, 2002]);
+});
+
+test('uma área: 45 questões, do ano escolhido ou misturadas', () => {
+    const umAno = montar(duas, { tipo: 'area', area: 'MT', ano: 2001 });
+    assert.equal(umAno.length, 45);
+    assert.ok(umAno.every((id) => porId.get(id).a === 2001));
+    assert.equal(montar(duas, { tipo: 'area', area: 'MT', ano: 0 }).length, 45);
+});

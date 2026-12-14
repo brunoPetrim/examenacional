@@ -1,0 +1,36 @@
+{
+  "ano": 2025,
+  "pagina_oficial": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2025",
+  "base_download": "https://download.inep.gov.br/enem/provas_e_gabaritos/",
+  "baixado_em": "2026-12-13",
+  "cadernos": [
+    {
+      "dia": 1,
+      "caderno": "1 · Azul",
+      "prova": "2025_PV_impresso_D1_CD1.pdf",
+      "gabarito": "2025_GB_impresso_D1_CD1.pdf",
+      "primeira_pagina": 2,
+      "ultima_pagina": 31,
+      "pular_paginas": [6, 20, 21],
+      "largura_total": [2, 3, 5, 7, 12, 16, 17, 18, 22, 26],
+      "grupos": [
+        {
+          "de": 6,
+          "ate": 10,
+          "pagina": 6,
+          "paragrafos": [1, 8, 21, 30, 37]
+        }
+      ]
+    },
+    {
+      "dia": 2,
+      "caderno": "7 · Azul",
+      "prova": "2025_PV_impresso_D2_CD7.pdf",
+      "gabarito": "2025_GB_impresso_D2_CD7.pdf",
+      "primeira_pagina": 2,
+      "ultima_pagina": 31,
+      "pular_paginas": [],
+      "largura_total": [5, 16, 17, 20, 26, 27, 28]
+    }
+  ]
+}
