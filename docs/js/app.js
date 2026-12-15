@@ -39,9 +39,13 @@ function telaInicio() {
     const andamento = atual && !atual.fim ? `<section class="cartao destaque"><h2>Simulado em andamento</h2><p>${escapar(atual.titulo)} · ${Object.keys(atual.respostas).length} de ${atual.ids.length} respondidas.</p>
         <p class="botoes"><a class="botao primario" href="#/prova">Continuar</a> <button type="button" class="botao" data-acao="descartar">Descartar</button></p></section>` : '';
     raiz.innerHTML = `
+    <section class="painel info">
     <h1>Simulados do ENEM, com as provas oficiais</h1>
-    <p class="suave">Provas do ENEM ${anos[0]} e dos ${anos.length - 1} anos anteriores (${anos[anos.length - 1]} a ${anos[0]}). Escolha um ano ou misture todos. Grátis, sem cadastro; suas respostas ficam só neste aparelho.</p>
+    <p>Provas do ENEM ${anos[0]} e dos ${anos.length - 1} anos anteriores (${anos[anos.length - 1]} a ${anos[0]}). Escolha um ano ou misture todos. Grátis, sem cadastro; suas respostas ficam só neste aparelho.</p>
+    </section>
     ${andamento}
+    <section class="painel" aria-labelledby="titulo-escolha">
+    <h2 id="titulo-escolha">Escolha o simulado</h2>
     <form id="preferencias" class="preferencias">
         <label>Ano da prova <select name="ano">${[...anos.map((a) => [a, `ENEM ${a}`]), [0, 'Misturar todos os anos']].map(([v, t]) => `<option value="${v}"${v === escolhido ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
         <label>Língua estrangeira <select name="idioma">${opcoesHtml([['ing', 'Inglês'], ['esp', 'Espanhol']])}</select></label>
@@ -59,7 +63,8 @@ function telaInicio() {
             <button type="button" class="botao primario" data-acao="iniciar" data-tipo="rapido">Começar treino</button></section>
         <section class="cartao"><h2>Revisar erros</h2><p>${erros ? `${erros} ${erros === 1 ? 'questão errada' : 'questões erradas'} para refazer.` : 'Ainda não há questões erradas.'}</p>
             <button type="button" class="botao primario" data-acao="iniciar" data-tipo="erros" ${erros ? '' : 'disabled'}>Refazer meus erros</button></section>
-    </div>`;
+    </div>
+    </section>`;
 }
 
 function iniciar(dados) {
@@ -97,13 +102,14 @@ async function telaProva() {
     if (atual.ids[atual.posicao] !== id) { return; }
     const marcada = atual.marcadas[id];
     raiz.innerHTML = `
+    <div class="estreito">
     <h1 class="somente-leitor">${escapar(atual.titulo)}</h1>
     <div class="barra">
         <span><strong>${atual.posicao + 1}</strong> de ${atual.ids.length} · ${respondidas()}</span>
         <span id="tempo" class="tempo" role="timer" aria-label="Tempo restante"></span>
         <button type="button" class="botao" data-acao="grade" aria-haspopup="dialog">Questões</button>
     </div>
-    <article class="questao">
+    <article class="questao painel">
         <p class="selo">${escapar(origem(q))}${q.idioma ? '' : ` · ${escapar(q.materia)}`}</p>
         ${grupo ? grupoHtml(grupo, '', atual.ids.indexOf(id) === atual.ids.findIndex((x) => porId.get(x)?.gr === porId.get(id).gr)) : ''}
         ${blocosHtml(q.blocos)}
@@ -117,7 +123,8 @@ async function telaProva() {
         <button type="button" class="botao" data-acao="anterior" ${atual.posicao === 0 ? 'disabled' : ''}>Anterior</button>
         <button type="button" class="botao" data-acao="finalizar">Finalizar</button>
         <button type="button" class="botao primario" data-acao="proxima" ${atual.posicao === atual.ids.length - 1 ? 'disabled' : ''}>Próxima</button>
-    </nav>`;
+    </nav>
+    </div>`;
     anuncio.textContent = `Questão ${atual.posicao + 1} de ${atual.ids.length}`;
     tique();
     clearInterval(relogio);
@@ -188,6 +195,7 @@ async function telaResultado(chave) {
     const tabela = (titulo, corpo) => `<div class="rolavel" tabindex="0" role="region" aria-label="${titulo}"><table><thead><tr><th scope="col">${titulo}</th><th scope="col">Acertos</th><th scope="col">%</th></tr></thead><tbody>${corpo}</tbody></table></div>`;
     const nomes = { certa: '✓ Certa', errada: '✗ Errada', branco: '— Em branco', anulada: '✓ Anulada' };
     raiz.innerHTML = `
+    <div class="estreito painel">
     <h1>Resultado: ${escapar(t.titulo)}</h1>
     <section class="cartao destaque"><p class="nota">${r.certas} <span>de ${r.total} acertos</span></p>
         <p>${r.erradas} erradas · ${r.branco} em branco · tempo ${formatarTempo(Math.min((t.fim - t.inicio) / 1000, t.duracao ?? Infinity))}</p>
@@ -197,7 +205,8 @@ async function telaResultado(chave) {
     <h2>Correção</h2>
     <p class="botoes" role="group" aria-label="Filtrar questões">${[['', 'Todas'], ['errada', 'Erradas'], ['branco', 'Em branco'], ['certa', 'Certas']].map(([v, n]) => `<button type="button" class="botao" data-acao="filtrar" data-filtro="${v}" aria-pressed="${v === ''}">${n}</button>`).join('')}</p>
     <ol class="correcao">${r.questoes.map((q) => `<li data-situacao="${q.situacao}"><details data-id="${q.id}"><summary><span>${escapar(origem({ ano: porId.get(q.id).a, dia: porId.get(q.id).d, numero: porId.get(q.id).n }))}</span> <span class="marca ${q.situacao}">${nomes[q.situacao]}</span></summary><div class="corpo">Carregando…</div></details></li>`).join('')}</ol>
-    <p class="botoes"><a class="botao primario" href="#/">Fazer outro simulado</a></p>`;
+    <p class="botoes"><a class="botao primario" href="#/">Fazer outro simulado</a></p>
+    </div>`;
     for (const d of raiz.querySelectorAll('.correcao details')) {
         d.addEventListener('toggle', () => { if (d.open) { corrigida(d, t).catch(falha); } });
     }
@@ -223,25 +232,25 @@ async function corrigida(detalhe, tentativa) {
 // ───────── histórico e sobre
 function telaHistorico() {
     const historico = ler('en:historico', []);
-    raiz.innerHTML = `<h1>Meu histórico</h1>${historico.length ? `<ul class="historico">${historico.map((t) => {
+    raiz.innerHTML = `<div class="estreito painel"><h1>Meu histórico</h1>${historico.length ? `<ul class="historico">${historico.map((t) => {
         const r = corrigir(indice.questoes, t.ids, t.respostas);
         return `<li><a href="#/resultado/${t.chave}">${escapar(t.titulo)}</a> <span class="suave">${new Date(t.fim).toLocaleString('pt-BR')} · ${r.certas}/${r.total}</span></li>`;
-    }).join('')}</ul><p><button type="button" class="botao" data-acao="apagar">Apagar histórico</button></p>` : '<p>Nenhum simulado finalizado ainda.</p>'}`;
+    }).join('')}</ul><p><button type="button" class="botao" data-acao="apagar">Apagar histórico</button></p>` : '<p>Nenhum simulado finalizado ainda.</p>'}</div>`;
 }
 
 function telaSobre() {
-    raiz.innerHTML = `<h1>Sobre e fontes</h1>
+    raiz.innerHTML = `<div class="estreito painel"><h1>Sobre e fontes</h1>
     <p>Questões das provas do Exame Nacional do Ensino Médio (ENEM) publicadas pelo Inep, transcritas do caderno oficial, com o gabarito oficial. Uso com base na Lei nº 9.610/1998 e na Lei de Acesso à Informação (Lei nº 12.527/2011). Textos e imagens citados nas provas pertencem aos seus autores, indicados em cada questão.</p>
     <p>Este site <strong>não tem vínculo com o Inep nem com o MEC</strong>. A transcrição é conferida contra o caderno, mas pode ter erros: vale sempre o caderno oficial.</p>
     <p>A matéria de cada questão é uma classificação nossa (o Inep informa apenas a área).</p>
     <ul>${indice.anos.map((a) => `<li>ENEM ${a.ano}: <a href="${escapar(a.fonte)}" rel="noopener" target="_blank">página oficial</a>; ${a.cadernos.map((c) => `<a href="${escapar(c.url)}" rel="noopener" target="_blank">${c.dia}º dia, caderno ${escapar(c.caderno)}</a>`).join(', ')}</li>`).join('')}</ul>
     <p>Suas respostas e o histórico ficam só no seu aparelho. Não há cadastro, anúncios nem medição de acessos.</p>
-    <p><a href="questoes/index.html">Lista de todas as questões</a></p>`;
+    <p><a href="questoes/index.html">Lista de todas as questões</a></p></div>`;
 }
 
 // ───────── navegação e eventos
 function avisar(texto) { anuncio.textContent = texto; dialogo.innerHTML = `<p>${escapar(texto)}</p><p class="botoes"><button type="button" class="botao" data-acao="fechar" autofocus>Fechar</button></p>`; dialogo.showModal(); }
-function falha(erro) { console.error(erro); raiz.innerHTML = '<h1>Algo deu errado</h1><p role="alert">Não foi possível carregar os dados. Verifique a conexão e <a href="">recarregue a página</a>.</p>'; }
+function falha(erro) { console.error(erro); raiz.innerHTML = '<div class="estreito painel"><h1>Algo deu errado</h1><p role="alert">Não foi possível carregar os dados. Verifique a conexão e <a href="">recarregue a página</a>.</p></div>'; }
 
 async function rotear() {
     clearInterval(relogio);
@@ -269,14 +278,7 @@ const acoes = {
         for (const li of raiz.querySelectorAll('.correcao li[data-situacao]')) { li.hidden = !!el.dataset.filtro && li.dataset.situacao !== el.dataset.filtro; }
     },
     apagar: () => { if (window.confirm('Apagar o histórico e os erros guardados neste aparelho?')) { gravar('en:historico', []); gravar('en:vistos', {}); telaHistorico(); } },
-    tema: () => {
-        const escuro = document.documentElement.dataset.tema !== 'escuro';
-        document.documentElement.dataset.tema = escuro ? 'escuro' : '';
-        try { localStorage.setItem('en:tema', escuro ? 'escuro' : 'claro'); } catch { /* sem armazenamento */ }
-        rotuloTema();
-    },
 };
-function rotuloTema() { document.querySelector('[data-acao="tema"]').textContent = document.documentElement.dataset.tema === 'escuro' ? 'Modo claro' : 'Modo escuro'; }
 
 document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-acao]');
@@ -293,7 +295,6 @@ document.addEventListener('change', (e) => {
 dialogo.addEventListener('click', (e) => { if (e.target === dialogo) { dialogo.close(); } });
 window.addEventListener('hashchange', () => { rotear().catch(falha); });
 
-rotuloTema();
 json('dados/indice.json').then((dados) => {
     indice = dados;
     porId = new Map(dados.questoes.map((q) => [q.id, q]));

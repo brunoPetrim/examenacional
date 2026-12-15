@@ -48,7 +48,10 @@ Usam só o que já existe na máquina: Node 20+, `pdftotext` (vem com o Git para
 ## Domínio
 `examenacional.com.br` (GitHub Pages). `docs/CNAME` fixa o domínio; a constante `SITE` em `ferramentas/paginas.mjs` e as metas de `docs/index.html` e `docs/404.html` repetem o endereço.
 DNS: A `185.199.108.153`, `.109.153`, `.110.153`, `.111.153`; AAAA `2606:50c0:8000::153` a `8003::153`; CNAME `www` → `brunopetrim.github.io`. Se o DNS for o do Cloudflare, deixar **sem proxy** até o GitHub emitir o certificado,
-e **não criar regra que bloqueie países** (no CNU isso barrou o Googlebot). Imagem de compartilhamento: `ferramentas/imagem-compartilhar.ps1`.
+e **não criar regra que bloqueie países** (no CNU isso barrou o Googlebot). 
+## Marca e layout
+Logo oficial em `ferramentas/marca/logo.png` (com os favicons originais do Bruno). `ferramentas/imagens-marca.ps1` gera o logo do topo, `favicon.ico`, ícones e `og.png`. Os ícones saem do **símbolo do logo**: no favicon original o desenho tem só 55 px num quadro de 512 quase vazio.
+Topo e largura seguem o CNU Fácil (1100px, menu à direita, hambúrguer no celular, `docs/js/topo.js`); o cabeçalho é repetido em `docs/index.html`, `docs/404.html` e `ferramentas/paginas.mjs` (**mudar nos três**). O conteúdo fica em cards `.painel` (`.painel.info` = azul claro).
 
 ## Armadilhas já vistas (2026)
 - Margens espelhadas; a alternativa E no pé da coluna sumia com margem de baixo grande.
